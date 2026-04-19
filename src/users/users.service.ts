@@ -22,7 +22,7 @@ export class UsersService {
         return otp;
     }
 
-    async createUser(createUserDto: UserDto) : Promise<{message : string}>{
+    async createUser(createUserDto: UserDto) : Promise<any>{
         const otp : string = this.generatOTP(8);
         const {name, email, password, role=RoleEnum.CUSTOMER} = createUserDto;
         const message = `Hello, ${name}, \nWelcome to demo ecommerce. Your One Time Password (OTP) is : ${otp}. Do not share this code with anyone.`;
@@ -41,7 +41,14 @@ export class UsersService {
             await this.userRepo.save(newUser);
             if(role=== RoleEnum.CUSTOMER)
                 return {message : "Account creted"};
-            return {message : "Admin account created"};
+            return {message : "Admin account created", 
+                user: {
+                    id: newUser.id,
+                    name: newUser.name,
+                    email: newUser.email,
+                    otp_expires_at: newUser.otp_expires_at
+                }
+            };
         }
         catch(error : any){
             if(error.code === '23505'){
